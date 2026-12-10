@@ -29,6 +29,7 @@ DisableProgramGroupPage=yes
 OutputDir=C:\Users\Usuario1\Documents\Interfaces\interfaces-tarea6-7-gymfit\dist
 OutputBaseFilename=GymFitManager-Setup-1.0
 SetupIconFile=C:\Users\Usuario1\Documents\Interfaces\interfaces-tarea6-7-gymfit\dist\icono.ico
+LicenseFile=LICENSE.txt
 SolidCompression=yes
 WizardStyle=modern dynamic
 
@@ -42,6 +43,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "C:\Users\Usuario1\Documents\Interfaces\interfaces-tarea6-7-gymfit\dist\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files.
+Source: "app_firmada.jar"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
