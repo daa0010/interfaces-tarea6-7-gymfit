@@ -1,20 +1,25 @@
 # GymFit Manager
 
-**GymFit Manager** es una aplicación de escritorio desarrollada en JavaFX para la gestión integral de los socios de un gimnasio. 
+**GymFit Manager** es una aplicación de escritorio desarrollada en JavaFX para la gestión integral de los socios de un
+gimnasio.
 
-Este proyecto ha sido diseñado como práctica para el módulo de **Desarrollo de Interfaces**, poniendo un foco especial en la **usabilidad**, la evaluación heurística y la mejora de la experiencia de usuario (UX) frente a interfaces deficientes.
+Este proyecto ha sido diseñado como práctica para el módulo de **Desarrollo de Interfaces**, poniendo un foco especial
+en la **usabilidad**, la evaluación heurística y la mejora de la experiencia de usuario (UX) frente a interfaces
+deficientes.
 
 ## Características principales
 
 - **Gestión completa (CRUD):** Creación, visualización, edición y borrado de socios.
-- **Persistencia de datos:** Los datos se guardan de forma local y segura mediante una base de datos **SQLite** (`gymfit_socios.db`) que se autogenera en la carpeta del usuario. Transacciones seguras para evitar pérdida de datos.
+- **Persistencia de datos:** Los datos se guardan de forma local y segura mediante una base de datos **SQLite**
+  (`gymfit_socios.db`) que se autogenera en la carpeta del usuario. Transacciones seguras para evitar pérdida de datos.
 - **Interfaz mejorada y usable:**
-  - Resolución de escritorio adaptada (1280x800).
-  - Formularios intuitivos con controles nativos (ComboBox, DatePicker, RadioButtons).
-  - Barra de menús estándar con **atajos de teclado**.
-  - Barra de herramientas con iconos y **tooltips** descriptivos.
-  - **Menú contextual** ágil en la tabla de registros.
-- **Gestión de errores amigable:** Implementación de un modal superpuesto (StackPane) que bloquea la interfaz para mostrar mensajes de error claros, positivos y con opciones de solución directa (ej. validación avanzada de IBAN).
+    - Resolución de escritorio adaptada (1280x800).
+    - Formularios intuitivos con controles nativos (ComboBox, DatePicker, RadioButtons).
+    - Barra de menús estándar con **atajos de teclado**.
+    - Barra de herramientas con iconos y **tooltips** descriptivos.
+    - **Menú contextual** ágil en la tabla de registros.
+- **Gestión de errores amigable:** Implementación de un modal superpuesto (StackPane) que bloquea la interfaz para
+  mostrar mensajes de error claros, positivos y con opciones de solución directa (ej. validación avanzada de IBAN).
 - **Acciones seguras:** Diálogos de confirmación nativos antes de ejecutar acciones destructivas (borrado).
 
 ## Tecnologías utilizadas
@@ -28,6 +33,7 @@ Este proyecto ha sido diseñado como práctica para el módulo de **Desarrollo d
 ## Estructura del Proyecto
 
 El proyecto sigue el estándar de directorios de Maven:
+
 - `src/main/java/.../model/`: Lógica de negocio, objetos y conexión a base de datos (SocioRepository).
 - `src/main/java/.../util/`: Herramientas auxiliares de formato y validación.
 - `src/main/resources/.../css/`: Hojas de estilo para la interfaz.
@@ -37,10 +43,67 @@ El proyecto sigue el estándar de directorios de Maven:
 
 1. Clona o extrae este repositorio en tu equipo.
 2. Abre el proyecto utilizando IntelliJ IDEA (u otro IDE compatible con Maven).
-3. Asegúrate de recargar los cambios de Maven para que se descarguen las dependencias (especialmente JavaFX y el driver de SQLite).
+3. Asegúrate de recargar los cambios de Maven para que se descarguen las dependencias (especialmente JavaFX y el driver
+   de SQLite).
 4. Ejecuta la clase principal: `GymFitManager.java` (o `Launcher.java`).
 
-> **Nota:** La base de datos se generará automáticamente en tu directorio de usuario (`user.home`) la primera vez que arranques la aplicación, poblándose con datos de ejemplo si es necesario.
+> **Nota:** La base de datos se generará automáticamente en tu directorio de usuario (`user.home`) la primera vez que
+> arranques la aplicación, poblándose con datos de ejemplo si es necesario.
+
+## Empaquetado y distribución
+
+La aplicación **GymFit Manager** se distribuye en Windows siguiendo el flujo completo de empaquetado, firma digital,
+generación de ejecutable nativo e instalador. Todos los artefactos y ficheros de configuración de distribución se
+encuentran en la carpeta `dist/`.
+
+### 1. JAR ejecutable (Maven Shade)
+
+El proyecto se empaqueta como un *fat JAR* ejecutable mediante `maven-shade-plugin`, incluyendo las clases compiladas,
+los ficheros FXML, los recursos y las librerías necesarias de JavaFX, con la clase principal (`Main`) declarada en el
+manifiesto (`META-INF/MANIFEST.MF`).
+
+### 2. Firma digital del JAR (`jarsigner`)
+
+El fichero `dist/app.jar` se ha firmado digitalmente con `jarsigner` generando `dist/app_firmada.jar`. Por seguridad,
+**ni el keystore ni las contraseñas asociadas se incluyen en este repositorio**.
+
+Conceptos clave de la firma digital en Java:
+
+- **Keystore:** almacén cifrado protegido por contraseña (habitualmente en formato `.jks` o `.p12`) que guarda de forma
+  segura las claves privadas y los certificados digitales utilizados para firmar la aplicación.
+- **Alias:** nombre identificador único asignado a un par de claves y certificado dentro del keystore. Permite
+  distinguir y seleccionar una identidad concreta cuando el almacén contiene varias entradas.
+- **Fichero `.SF` (*Signature File*):** archivo generado dentro de `META-INF/` al firmar el JAR. Almacena los resúmenes
+  criptográficos (*hashes*) de los ficheros declarados en `MANIFEST.MF`, lo que permite verificar la integridad del
+  paquete y detectar si algún archivo ha sido modificado tras la firma.
+- **Fichero `.DSA` (*Signature Block File*):** archivo binario ubicado en `META-INF/` que contiene la firma digital del
+  fichero `.SF` junto con el certificado público del firmante para validar su autenticidad. *(Nota: dependiendo del
+  algoritmo criptográfico utilizado al generar la clave con `keytool`, este archivo lleva extensión `.DSA` o `.RSA`,
+  cumpliendo exactamente la misma función).*
+
+### 3. Ejecutable de Windows (`.exe`) con Launch4j
+
+A partir de `dist/app_firmada.jar` se ha generado el ejecutable nativo `dist/GymFit.exe` utilizando **Launch4j 3.50**
+(configuración guardada en `dist/launch4j-config.xml`):
+
+- **Header:** modo `GUI` (sin ventana de consola al iniciar).
+- **Icono personalizado:** `dist/icono.ico`.
+- **JRE mínimo:** configurado en `26.0.0` (compatible con Java 27 y necesario para evitar el error de comparación de
+  versiones de Launch4j 3.50 con JDK 27).
+
+### 4. Instalador de Windows con Inno Setup
+
+El instalador final `dist/GymFitManager-Setup-1.0.exe` se ha compilado con **Inno Setup** a partir del script
+`dist/GymFitManager.iss` e incluye:
+
+- Datos identificativos de la aplicación (nombre, versión y editor) e icono personalizado.
+- Pantalla de aceptación de licencia (`dist/LICENSE.txt`) previa a la instalación.
+- Instalación administrativa por defecto en `Program Files` con posibilidad de elegir otra ruta de destino y barra de
+  progreso durante la copia.
+- Creación de accesos directos en el menú Inicio y, de forma opcional, en el escritorio, además de registro del
+  desinstalador en Windows.
+- Persistencia de datos en la carpeta del usuario (`<user.home>/gymfit_socios.db`), evitando conflictos de permisos de
+  escritura dentro de `Program Files`.
 
 ## Autor
 
