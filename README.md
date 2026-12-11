@@ -105,6 +105,60 @@ El instalador final `dist/GymFitManager-Setup-1.0.exe` se ha compilado con **Inn
 - Persistencia de datos en la carpeta del usuario (`<user.home>/gymfit_socios.db`), evitando conflictos de permisos de
   escritura dentro de `Program Files`.
 
+### 5. Paquete Linux (`.deb`) con `checkinstall`
+
+Al desarrollar y empaquetar el proyecto en Windows, a continuación se describe el proceso para generar un paquete `.deb`
+de **GymFit Manager** en distribuciones basadas en Debian/Ubuntu utilizando `checkinstall`.
+
+#### Proceso de generación del paquete `.deb`
+
+1. **Instalar `checkinstall`:**
+   ```bash
+   sudo apt-get update
+   sudo apt-get install checkinstall
+   ```
+
+2. **Preparar la estructura y el script de instalación (`install.sh`):**
+   Se crea un script encargado de copiar el JAR firmado (`app_firmada.jar`), el icono y el lanzador ejecutable en
+   `/usr/local/bin/gymfit` dentro de las rutas estándar de Linux:
+   ```bash
+   #!/bin/bash
+   mkdir -p /opt/gymfit
+   cp dist/app_firmada.jar /opt/gymfit/gymfit.jar
+   cp dist/icono.ico /opt/gymfit/icono.ico
+
+   cat << 'EOF' > /usr/local/bin/gymfit
+   #!/bin/bash
+   exec java -jar /opt/gymfit/gymfit.jar "$@"
+   EOF
+   chmod +x /usr/local/bin/gymfit
+   ```
+   Se otorgan permisos de ejecución al script con `chmod +x install.sh`.
+
+3. **Construir el paquete `.deb` con `checkinstall`:**
+   `checkinstall` monitoriza todos los ficheros que copia `install.sh` y los empaqueta automáticamente en un `.deb`
+   instalable:
+   ```bash
+   sudo checkinstall \
+     --pkgname=gymfit-manager \
+     --pkgversion=1.0 \
+     --pkgrelease=1 \
+     --pkglicense="MIT" \
+     --nodoc \
+     ./install.sh
+   ```
+   Durante el asistente interactivo se confirman los metadatos del paquete (resumen, mantenedor y dependencias de JRE).
+   Al finalizar, se genera el fichero `gymfit-manager_1.0-1_amd64.deb` en el directorio actual.
+
+#### Gestión del paquete en Debian/Ubuntu
+
+| Acción          | Comando                                       | Descripción                                                                                                                       |
+|:----------------|:----------------------------------------------|:----------------------------------------------------------------------------------------------------------------------------------|
+| **Instalar**    | `sudo dpkg -i gymfit-manager_1.0-1_amd64.deb` | Instala el paquete `.deb` local en el sistema. Si faltan dependencias, se resuelven a continuación con `sudo apt-get install -f`. |
+| **Desinstalar** | `sudo apt-get remove gymfit-manager`          | Elimina los binarios y archivos del programa, conservando los ficheros de configuración del paquete.                              |
+| **Limpiar**     | `sudo apt-get clean`                          | Vacía la caché local de APT (`/var/cache/apt/archives/`), eliminando los paquetes `.deb` descargados que ya no son necesarios.    |
+| **Purgar**      | `sudo apt-get purge gymfit-manager`           | Desinstala el programa por completo, borrando tanto los binarios como sus archivos de configuración del sistema.                  |
+
 ## Autor
 
 Desarrollado por **David Alonso Aguilar** para la Tarea 6-7 de Desarrollo de Interfaces.
