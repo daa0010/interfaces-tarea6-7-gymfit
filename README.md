@@ -81,6 +81,13 @@ Conceptos clave de la firma digital en Java:
   algoritmo criptográfico utilizado al generar la clave con `keytool`, este archivo lleva extensión `.DSA` o `.RSA`,
   cumpliendo exactamente la misma función).*
 
+#### Verificación de la firma digital
+
+Tras firmar el paquete con `jarsigner`, se verificó su integridad mediante
+`jarsigner -verify -verbose -certs dist/app_firmada.jar`, obteniendo el resultado `jar verified.`:
+
+![Verificación de la firma digital del JAR](docs/capturas/jar-verified.png)
+
 ### 3. Ejecutable de Windows (`.exe`) con Launch4j
 
 A partir de `dist/app_firmada.jar` se ha generado el ejecutable nativo `dist/GymFit.exe` utilizando **Launch4j 3.50**
@@ -158,6 +165,34 @@ de **GymFit Manager** en distribuciones basadas en Debian/Ubuntu utilizando `che
 | **Desinstalar** | `sudo apt-get remove gymfit-manager`          | Elimina los binarios y archivos del programa, conservando los ficheros de configuración del paquete.                              |
 | **Limpiar**     | `sudo apt-get clean`                          | Vacía la caché local de APT (`/var/cache/apt/archives/`), eliminando los paquetes `.deb` descargados que ya no son necesarios.    |
 | **Purgar**      | `sudo apt-get purge gymfit-manager`           | Desinstala el programa por completo, borrando tanto los binarios como sus archivos de configuración del sistema.                  |
+
+### 6. Distribución y pruebas de instalación
+
+El instalador final de **GymFit Manager** está publicado para su descarga en **GitHub Releases**:
+
+- **Enlace de
+  descarga:** [GymFit Manager v1.0.0 — GitHub Releases](https://github.com/daa0010/interfaces-tarea6-7-gymfit/releases/tag/v1.0.0)
+- **Archivo instalador:** `GymFitManager-Setup-1.0.exe`
+
+#### Evidencias de arranque y desinstalación
+
+1. **Aplicación instalada y en ejecución:**
+   Tras descargar y completar la instalación en `C:\Program Files\GymFit Manager`, la aplicación arranca correctamente
+   desde el menú Inicio con su icono personalizado y carga los socios registrados desde la base de datos SQLite
+   (`<user.home>/gymfit_socios.db`).
+
+   ![GymFit Manager en ejecución tras la instalación](docs/capturas/01-app-arrancada.png)
+
+2. **Desinstalación desde Aplicaciones instaladas de Windows:**
+   **GymFit Manager 1.0** aparece registrado en el sistema con su versión y autor, permitiendo ejecutar el desinstalador
+   generado con Inno Setup.
+
+   ![Diálogo de confirmación de desinstalación de GymFit Manager](docs/capturas/02-desinstalacion.png)
+
+3. **Confirmación de desinstalación completada:**
+   El proceso elimina los accesos directos y la carpeta de instalación en `Program Files` de forma limpia.
+
+   ![GymFit Manager desinstalado satisfactoriamente](docs/capturas/03-desinstalacion-completa.png)
 
 ## Autor
 
