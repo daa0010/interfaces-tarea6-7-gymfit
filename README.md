@@ -58,9 +58,26 @@ encuentran en la carpeta `dist/`.
 
 ### 1. JAR ejecutable (Maven Shade)
 
-El proyecto se empaqueta como un *fat JAR* ejecutable mediante `maven-shade-plugin`, incluyendo las clases compiladas,
-los ficheros FXML, los recursos y las librerías necesarias de JavaFX, con la clase principal (`Main`) declarada en el
-manifiesto (`META-INF/MANIFEST.MF`).
+El proyecto se empaqueta como un *fat JAR* ejecutable mediante el plugin `maven-shade-plugin` configurado en `pom.xml`,
+de forma que el archivo resultante incluya todas las clases compiladas, los ficheros FXML, los recursos y las
+dependencias externas necesarias (JavaFX y el driver de SQLite).
+
+#### Proceso de generación y ejecución
+
+1. **Configuración de la clase principal:** en la configuración de `maven-shade-plugin` se declara la clase `Main` (que
+   contiene el método `main` de arranque y evita el bloqueo del cargador de módulos de JavaFX) para que Maven la escriba
+   automáticamente como `Main-Class` dentro de `META-INF/MANIFEST.MF`.
+2. **Compilación y empaquetado:** desde la raíz del proyecto se ejecuta:
+   ```bash
+   .\mvnw.cmd clean package
+   ```
+   Maven compila el proyecto, reúne las dependencias en un único JAR autocontenido y el artefacto resultante se copia a
+   `dist/app.jar`.
+3. **Ejecución del JAR:** el paquete generado arranca sin errores mediante doble clic (si el sistema tiene asociado
+   `.jar` a Java) o desde terminal con:
+   ```bash
+   java -jar dist/app.jar
+   ```
 
 ### 2. Firma digital del JAR (`jarsigner`)
 
@@ -103,14 +120,17 @@ A partir de `dist/app_firmada.jar` se ha generado el ejecutable nativo `dist/Gym
 El instalador final `dist/GymFitManager-Setup-1.0.exe` se ha compilado con **Inno Setup** a partir del script
 `dist/GymFitManager.iss` e incluye:
 
-- Datos identificativos de la aplicación (nombre, versión y editor) e icono personalizado.
-- Pantalla de aceptación de licencia (`dist/LICENSE.txt`) previa a la instalación.
-- Instalación administrativa por defecto en `Program Files` con posibilidad de elegir otra ruta de destino y barra de
-  progreso durante la copia.
-- Creación de accesos directos en el menú Inicio y, de forma opcional, en el escritorio, además de registro del
-  desinstalador en Windows.
-- Persistencia de datos en la carpeta del usuario (`<user.home>/gymfit_socios.db`), evitando conflictos de permisos de
-  escritura dentro de `Program Files`.
+- **Empaquetado completo:** copia el ejecutable `GymFit.exe` junto con el JAR firmado (`app_firmada.jar`) y todas las
+  librerías necesarias de JavaFX y SQLite.
+- **Identidad y licencia:** datos identificativos de la aplicación (nombre, versión y editor), icono personalizado y
+  pantalla obligatoria de aceptación de licencia (`dist/LICENSE.txt`) antes de iniciar la copia.
+- **Ruta, progreso y ejecución final:** instalación administrativa por defecto en `Program Files` permitiendo al usuario
+  elegir otra carpeta de destino, barra de progreso durante la instalación y casilla final para ejecutar **GymFit
+  Manager** directamente al terminar el asistente.
+- **Accesos directos y desinstalador:** creación de accesos directos en el menú Inicio y el escritorio, además del
+  registro oficial del desinstalador en Windows.
+- **Persistencia de datos:** la base de datos SQLite (`gymfit_socios.db`) se genera en la carpeta del usuario
+  (`user.home`), evitando conflictos de permisos de escritura dentro de `Program Files`.
 
 ### 5. Paquete Linux (`.deb`) con `checkinstall`
 
@@ -174,22 +194,38 @@ El instalador final de **GymFit Manager** está publicado para su descarga en **
   descarga:** [GymFit Manager v1.0.0 — GitHub Releases](https://github.com/daa0010/interfaces-tarea6-7-gymfit/releases/tag/v1.0.0)
 - **Archivo instalador:** `GymFitManager-Setup-1.0.exe`
 
-#### Evidencias de arranque y desinstalación
+#### Evidencias de instalación, ejecución y desinstalación
 
-1. **Aplicación instalada y en ejecución:**
-   Tras descargar y completar la instalación en `C:\Program Files\GymFit Manager`, la aplicación arranca correctamente
-   desde el menú Inicio con su icono personalizado y carga los socios registrados desde la base de datos SQLite
-   (`<user.home>/gymfit_socios.db`).
+1. **Asistente de instalación — Acuerdo de licencia:**
+   El instalador muestra la licencia (`dist/LICENSE.txt`) y bloquea el avance hasta que el usuario acepta las
+   condiciones.
+
+   ![Pantalla de acuerdo de licencia del instalador](docs/capturas/00a-instalador-licencia.png)
+
+2. **Asistente de instalación — Selección de ruta en `Program Files`:**
+   Permite instalar en `C:\Program Files\GymFit Manager` o examinar y elegir una carpeta alternativa antes de mostrar el
+   progreso de copia.
+
+   ![Selección de ruta de destino en el instalador](docs/capturas/00b-instalador-ruta.png)
+
+3. **Asistente de instalación — Finalización y opción de ejecución:**
+   Al completar la instalación, el asistente ofrece la casilla para lanzar directamente **GymFit Manager**.
+
+   ![Pantalla final del instalador con opción de ejecutar](docs/capturas/00c-instalador-finalizado.png)
+
+4. **Ejecución de la aplicación instalada:**
+   Tras descargar e instalar desde la Release en un entorno sin instalación previa, **GymFit Manager** arranca desde el
+   menú Inicio con su icono personalizado y carga los socios registrados desde `gymfit_socios.db`.
 
    ![GymFit Manager en ejecución tras la instalación](docs/capturas/01-app-arrancada.png)
 
-2. **Desinstalación desde Aplicaciones instaladas de Windows:**
-   **GymFit Manager 1.0** aparece registrado en el sistema con su versión y autor, permitiendo ejecutar el desinstalador
+5. **Desinstalación desde Aplicaciones instaladas de Windows:**
+   **GymFit Manager 1.0** aparece registrado en el sistema con su versión y autor, permitiendo lanzar el desinstalador
    generado con Inno Setup.
 
    ![Diálogo de confirmación de desinstalación de GymFit Manager](docs/capturas/02-desinstalacion.png)
 
-3. **Confirmación de desinstalación completada:**
+6. **Confirmación de desinstalación completada:**
    El proceso elimina los accesos directos y la carpeta de instalación en `Program Files` de forma limpia.
 
    ![GymFit Manager desinstalado satisfactoriamente](docs/capturas/03-desinstalacion-completa.png)
