@@ -64,14 +64,15 @@ dependencias externas necesarias (JavaFX y el driver de SQLite).
 
 #### Proceso de generación y ejecución
 
-1. **Configuración de la clase principal:** en la configuración de `maven-shade-plugin` se declara la clase `Main` (que
-   contiene el método `main` de arranque y evita el bloqueo del cargador de módulos de JavaFX) para que Maven la escriba
-   automáticamente como `Main-Class` dentro de `META-INF/MANIFEST.MF`.
+1. **Configuración de la clase principal:** en la configuración de `maven-shade-plugin` se declara la clase
+   `es.medac.gymfit.interfacestarea67gymfit.Launcher` (que contiene el método `main` de arranque y evita el bloqueo del
+   cargador de módulos de JavaFX) para que Maven la escriba automáticamente como `Main-Class` dentro de
+   `META-INF/MANIFEST.MF`.
 2. **Compilación y empaquetado:** desde la raíz del proyecto se ejecuta:
    ```bash
    .\mvnw.cmd clean package
    ```
-   Maven compila el proyecto, reúne las dependencias en un único JAR autocontenido y el artefacto resultante se copia a
+   Maven compila el proyecto, reúne las dependencias en un único JAR autocontenido y genera directamente el artefacto en
    `dist/app.jar`.
 3. **Ejecución del JAR:** el paquete generado arranca sin errores mediante doble clic (si el sistema tiene asociado
    `.jar` a Java) o desde terminal con:
